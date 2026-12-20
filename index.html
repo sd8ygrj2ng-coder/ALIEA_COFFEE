@@ -1,0 +1,130 @@
+  <script>
+    (function generateAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createRadialGradient(256, 30, 30, 256, 340, 460);
+      grad.addColorStop(0, '#0a0808');
+      grad.addColorStop(0.42, '#24080b');
+      grad.addColorStop(0.78, '#7d0816');
+      grad.addColorStop(1, '#a50614');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = '#f5efe6';
+      ctx.strokeStyle = '#f5efe6';
+      ctx.lineWidth = 8;
+      ctx.lineJoin = 'round';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 96px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.strokeText('ALIEV', 256, 260);
+      ctx.fillText('ALIEV', 256, 260);
+
+      const url = canvas.toDataURL('image/png');
+      const appleIcon = document.getElementById('appleIcon');
+      const favIcon = document.getElementById('favIcon');
+      if (appleIcon) appleIcon.href = url;
+      if (favIcon) favIcon.href = url;
+
+      const manifest = {
+        name: 'ALIEV',
+        short_name: 'ALIEV',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0f0e0d',
+        theme_color: '#0f0e0d',
+        icons: [{ src: url, sizes: '512x512', type: 'image/png' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const SUPABASE_URL = 'https://edgvexfediuhcptksopt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_4wZ45WcZvr_caF1m2kF-LA_pbsxMu4d';
+    const BARISTA_PIN = '2580';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let drinks = [];
+    let orders = [];
+    let cart = {};
+    let currentTab = 'menu';
+    let baristaUnlocked = localStorage.getItem('aliev_barista_unlocked') === '1';
+    let realtimeReady = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function setStatus(online, text) {
+      const line = document.getElementById('statusLine');
+      line.classList.toggle('offline', !online);
+      document.getElementById('statusText').textContent = text;
+    }
+
+    async function fetchDrinks() {
+      try {
+        const { data, error } = await db.from('drinks').select('*').order('name');
+        if (error) {
+          setStatus(false, 'Ошибка базы: ' + error.message);
+          return;
+        }
+        drinks = data || [];
+        renderMenu();
+        updateCartBar();
+        setStatus(true, realtimeReady ? 'Онлайн (Realtime активен)' : 'База подключена (ожидание Realtime...)');
+      } catch (e) {
+        setStatus(false, 'Нет связи с Supabase');
+      }
+    }
+
+    async function fetchOrders() {
+      try {
+        const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
+        if (error) {
+          showToast('Ошибка заказов: ' + error.message);
+          return;
+        }
+        orders = data || [];
+        renderOrders();
+      } catch (_) {}
+    }
+
+    function initRealtime() {
+      const timeout = setTimeout(() => {
+        if (!realtimeReady) {
+          setStatus(false, 'Realtime не отвечает — проверь сеть или публикацию таблиц');
+        }
+      }, 8000);
+
+      db.channel('aliev-coffee-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'drinks' }, fetchDrinks)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, fetchOrders)
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            clearTimeout(timeout);
+            realtimeReady = true;
+            setStatus(true, 'Онлайн (Realtime активен)');
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            clearTimeout(timeout);
+            realtimeReady = false;
+            setStatus(false, 'Ошибка Realtime: ' + status);
+          }
+        });
+    }
+
+    loadCustomer();
+    fetchDrinks();
+    fetchOrders();
+    initRealtime();
+  </script>
