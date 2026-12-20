@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#11100F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ALIEV" />
+  <title>ALIEV — cold brew · онлайн-заказ</title>
+  <style>
+    :root {
+      --bg: #11100F; --surface: #1A1816; --surface-2: #24201C; --border: #2F2A25;
+      --cream: #EAE3D2; --cream-bright: #F5EFE2; --silver: #C4C4C4; --muted: #9A9186;
+      --accent: #D6C3A3; --danger: #D9534F; --success: #5CB85C; --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #2B211A 0%, #11100F 55%);
+      color: var(--cream); min-height: 100vh; padding-bottom: 96px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40; background: rgba(17, 16, 15, 0.92);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .label-logo {
+      background: var(--cream-bright); color: #11100F; padding: 4px 10px; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; line-height: 1;
+    }
+    .label-logo strong { font-size: 13px; letter-spacing: 0.14em; }
+    .label-logo span { font-size: 8px; letter-spacing: 0.08em; margin-top: 2px; opacity: .75; }
+    .label-logo .dot-line {
+      width: 100%; height: 2px; background: #11100F; margin-top: 3px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .label-logo .dot-line::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #11100F; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px; font-weight: 600; }
+    button:active { transform: scale(0.97); }
+    .btn-ghost { background: var(--surface-2); color: var(--cream); border: 1px solid var(--border); padding: 8px 11px; font-size: 12px; }
+    .btn-primary { background: var(--cream-bright); color: #11100F; padding: 10px 14px; font-size: 14px; }
+    .btn-accent { background: linear-gradient(135deg, #EAE3D2, #C9B796); color: #11100F; padding: 10px 14px; font-size: 14px; }
+    .btn-danger { background: rgba(217, 83, 79, 0.15); color: #ff8e8b; border: 1px solid rgba(217, 83, 79, 0.35); padding: 6px 10px; font-size: 12px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: linear-gradient(145deg, #2B211A, #161412); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; display: flex; gap: 14px; align-items: center; margin-bottom: 14px;
+    }
+    .hero img { width: 88px; height: 118px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+    .hero h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: 0.08em; color: var(--cream-bright); }
+    .hero p { margin: 0 0 10px; color: var(--silver); font-size: 13px; line-height: 1.4; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .pill { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--silver); }
+    .pill.live { border-color: rgba(92, 184, 92, 0.5); color: #9be79b; }
+    .status-bar { display: flex; gap: 6px; margin-top: 10px; }
+    .status-step { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); }
+    .status-step.active { background: var(--cream-bright); }
+    .menu-grid { display: grid; gap: 12px; }
+    .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .item-title { font-size: 16px; font-weight: 700; color: var(--cream-bright); }
+    .price { font-size: 16px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .chip { padding: 5px 10px; border-radius: 10px; font-size: 12px; background: var(--surface-2); color: var(--silver); border: 1px solid var(--border); }
+    .chip.selected { background: var(--cream-bright); color: #11100F; }
+    input, select, textarea {
+      width: 100%; background: #141210; color: var(--cream); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .form-grid { display: grid; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .empty { text-align: center; padding: 24px 14px; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: rgba(17, 16, 15, 0.96); border-top: 1px solid var(--border); padding: 12px 16px;
+    }
+    .bottom-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #171513; border: 1px solid var(--border); border-radius: 22px 22px 0 0; width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 28px; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: var(--cream-bright); color: #11100F; padding: 10px 16px;
+      border-radius: 999px; font-weight: 700; font-size: 13px; z-index: 80; display: none;
+    }
+    .toast.show { display: block; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 9px; text-align: center; background: var(--surface-2); color: var(--silver); border-radius: 12px; font-size: 13px; }
+    .tab.active { background: var(--cream-bright); color: #11100F; }
+    .order-item { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="label-logo">
+    <strong>ALIEV</strong><span>cold brew</span><div class="dot-line"></div>
+  </div>
+  <div class="header-actions">
+    <span class="pill" id="onlineBadge">Локально</span>
+    <button class="btn-ghost" onclick="openCloudModal()">Онлайн</button>
+    <button class="btn-ghost" onclick="toggleBarista()">Бариста (<span id="baristaCount">0</span>)</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main class="wrap">
+  <section class="hero">
+    <img src="708b6a50.jpeg" alt="ALIEV cold brew" onerror="this.style.display='none'" />
+    <div>
+      <h1>ALIEV</h1>
+      <p>Заказывайте сами или принимайте заказы клиентов онлайн. Доставка бесплатно от <b>600 ₽</b>, оплата <b>СБП / Перевод</b>.</p>
+      <div class="row">
+        <button class="btn-primary" onclick="openAddForm()">+ Добавить кофе</button>
+        <button class="btn-ghost" onclick="openCloudModal()">Подключить облако</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="trackerCard" class="card" style="display:none;"></section>
+
+  <div class="tabs">
+    <button class="tab active" id="tabMenu" onclick="switchView('menu')">Меню и заказ</button>
+    <button class="tab" id="tabBarista" onclick="switchView('barista')">Панель бариста</button>
+  </div>
+
+  <section id="viewMenu">
+    <div class="between" style="margin-bottom:10px;">
+      <h2 style="margin:0;font-size:18px;">Ваше меню</h2>
+      <span class="muted" id="menuCount">0 поз.</span>
+    </div>
+    <div id="menuList" class="menu-grid"></div>
+  </section>
+
+  <section id="viewBarista" style="display:none;">
+    <div class="card">
+      <div class="between">
+        <h3 style="margin:0;">Входящие заказы</h3>
+        <button class="btn-ghost" onclick="syncAll()">Обновить</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div>
+      <div style="font-weight:800;font-size:15px;" id="cartTotalBar">0 ₽</div>
+      <div class="muted" id="cartSubBar">Корзина пуста</div>
+    </div>
+    <button class="btn-accent" onclick="openCart()">Корзина (<span id="cartCountBar">0</span>)</button>
+  </div>
+</div>
+
+<!-- Добавление/редактирование напитка -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px;">
+      <h3 style="margin:0;" id="addModalTitle">Добавить кофе</h3>
+      <button class="btn-ghost" onclick="closeModal('addModal')">Закрыть</button>
+    </div>
+    <form class="form-grid" onsubmit="saveDrink(event)">
+      <input type="hidden" id="editId" />
+      <input id="drinkName" required placeholder="Название (например, ALIEV Cold Brew)" />
+      <div class="form-row">
+        <input id="drinkPrice" type="number" min="1" required placeholder="Цена (₽)" />
+        <input id="drinkCat" placeholder="Категория (Cold Brew)" />
+      </div>
+      <div class="form-row">
+        <select id="drinkSize">
+          <option value="S">S (250 мл)</option>
+          <option value="M" selected>M (350 мл)</option>
+          <option value="L">L (450 мл)</option>
+        </select>
+        <select id="drinkMilk">
+          <option value="Без молока">Без молока</option>
+          <option value="Обычное">Обычное</option>
+          <option value="Овсяное">Овсяное</option>
+          <option value="Кокосовое">Кокосовое</option>
+        </select>
+      </div>
+      <textarea id="drinkDesc" rows="2" placeholder="Описание"></textarea>
+      <button class="btn-primary" type="submit">Сохранить</button>
+    </form>
+  </div>
+</div>
+
+<!-- Корзина -->
+<div class="modal-bg" id="cartModal">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">Оформление заказа</h3>
+      <button class="btn-ghost" onclick="closeModal('cartModal')">Закрыть</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="order-item">
+      <div class="between"><span class="muted">Сумма</span><b id="sumItems">0 ₽</b></div>
+      <div class="between"><span class="muted">Доставка</span><b id="sumDelivery">0 ₽</b></div>
+      <div class="between" style="margin-top:6px;font-size:17px;"><span>Итого</span><b id="sumTotal">0 ₽</b></div>
+    </div>
+    <div class="form-grid" style="margin-top:12px;">
+      <input id="custName" placeholder="Имя (например, Мовсар)" />
+      <input id="custAddress" placeholder="Адрес доставки (улица, дом, кв.)" />
+      <select id="custPay">
+        <option value="СБП / Перевод">СБП / Перевод</option>
+        <option value="Наличные курьеру">Наличные курьеру</option>
+      </select>
+      <button class="btn-accent" onclick="submitCartOrder()">Заказать сейчас</button>
+    </div>
+  </div>
+</div>
+
+<!-- Настройка Supabase онлайн -->
+<div class="modal-bg" id="cloudModal">
+  <div class="modal">
+    <div class="between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">Онлайн-синхронизация (Supabase)</h3>
+      <button class="btn-ghost" onclick="closeModal('cloudModal')">Закрыть</button>
+    </div>
+    <p class="muted" style="margin-top:0;line-height:1.45;">
+      Вставьте URL проекта и <b>anon public key</b> из Supabase — тогда меню и заказы будут общими для вас и клиентов в реальном времени.
+    </p>
+    <div class="form-grid">
+      <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
+      <input id="sbKey" placeholder="eyJhbGciOi... (anon key)" />
+      <button class="btn-primary" onclick="saveCloudConfig()">Сохранить и подключить</button>
+      <button class="btn-ghost" onclick="copySql()">Скопировать SQL для таблиц</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FREE_DELIVERY_FROM = 600;
+  const DELIVERY_FEE = 150;
+  const STATUSES = ["Принят", "Готовится", "У курьера", "Доставлен"];
+
+  const SQL_SCHEMA = `create table if not exists public.drinks (
+  id text primary key,
+  data jsonb not null,
+  created_at timestamptz default now()
+);
+create table if not exists public.orders (
+  id bigint primary key,
+  data jsonb not null,
+  created_at timestamptz default now()
+);
+alter table public.drinks enable row level security;
+alter table public.orders enable row level security;
+create policy "public_drinks" on public.drinks for all using (true) with check (true);
+create policy "public_orders" on public.orders for all using (true) with check (true);`;
+
+  let cloud = JSON.parse(localStorage.getItem("aliev_cloud") || '{"url":"","key":""}');
+  let drinks = JSON.parse(localStorage.getItem("aliev_drinks") || "[]");
+  let orders = JSON.parse(localStorage.getItem("aliev_orders") || "[]");
+  let cart = [];
+  let ws = null;
+  let lastOrderIds = new Set(orders.map(o => o.id));
+
+  function isCloudReady() { return Boolean(cloud.url && cloud.key); }
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(); osc.frequency.value = 880;
+      osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.16);
+    } catch (_) {}
+  }
+  function saveLocal() {
+    localStorage.setItem("aliev_drinks", JSON.stringify(drinks));
+    localStorage.setItem("aliev_orders", JSON.stringify(orders));
+  }
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function openCloudModal() {
+    document.getElementById("sbUrl").value = cloud.url || "";
+    document.getElementById("sbKey").value = cloud.key || "";
+    openModal("cloudModal");
+  }
+  function copySql() {
+    navigator.clipboard?.writeText(SQL_SCHEMA);
+    showToast("SQL скопирован — вставьте в SQL Editor Supabase");
+  }
+  function setBadge(live) {
+    const el = document.getElementById("onlineBadge");
+    el.textContent = live ? "Онлайн" : "Локально";
+    el.classList.toggle("live", live);
+  }
+
+  async function sbReq(table, method = "GET", body = null, query = "") {
+    const res = await fetch(`${cloud.url.replace(/\/$/, "")}/rest/v1/${table}${query}`, {
+      method,
+      headers: {
+        apikey: cloud.key,
+        Authorization: `Bearer ${cloud.key}`,
+        "Content-Type": "application/json",
+        Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal"
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return method === "GET" ? res.json() : null;
+  }
+
+  async function saveCloudConfig() {
+    cloud = {
+      url: document.getElementById("sbUrl").value.trim(),
+      key: document.getElementById("sbKey").value.trim()
+    };
+    localStorage.setItem("aliev_cloud", JSON.stringify(cloud));
+    closeModal("cloudModal");
+    await syncAll();
+    connectRealtime();
+  }
+
+  async function syncAll() {
+    if (!isCloudReady()) { setBadge(false); return; }
+    try {
+      const [dRows, oRows] = await Promise.all([
+        sbReq("drinks", "GET", null, "?order=created_at.desc"),
+        sbReq("orders", "GET", null, "?order=created_at.desc")
+      ]);
+      drinks = dRows.map(r => r.data);
+      const nextOrders = oRows.map(r => r.data);
+      const hasNew = nextOrders.some(o => !lastOrderIds.has(o.id) && o.status === 0);
+      if (hasNew && lastOrderIds.size > 0) {
+        showToast("Новый онлайн-заказ кофе!");
+        beep();
+      }
+      orders = nextOrders;
+      lastOrderIds = new Set(orders.map(o => o.id));
+      saveLocal(); setBadge(true);
+      renderMenu(); renderTracker(); renderOrders();
+    } catch (e) {
+      setBadge(false);
+      showToast("Ошибка облака — проверьте таблицы/ключи");
+    }
+  }
+
+  function connectRealtime() {
+    if (ws) { ws.close(); ws = null; }
+    if (!isCloudReady()) return;
+    const wsUrl = cloud.url.replace(/^http/, "ws").replace(/\/$/, "") + `/realtime/v1/websocket?apikey=${encodeURIComponent(cloud.key)}&vsn=1.0.0`;
+    ws = new WebSocket(wsUrl);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ topic: "realtime:public:orders", event: "phx_join", payload: { config: { broadcast: { self: false }, presence: { key: "" }, postgres_changes: [{ event: "*", schema: "public", table: "orders" }] } }, ref: "1" }));
+      ws.send(JSON.stringify({ topic: "realtime:public:drinks", event: "phx_join", payload: { config: { postgres_changes: [{ event: "*", schema: "public", table: "drinks" }] } }, ref: "2" }));
+    };
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data || "{}");
+      if (msg.event === "postgres_changes") syncAll();
+    };
+  }
+
+  function switchView(v) {
+    document.getElementById("viewMenu").style.display = v === "menu" ? "block" : "none";
+    document.getElementById("viewBarista").style.display = v === "barista" ? "block" : "none";
+    document.getElementById("tabMenu").classList.toggle("active", v === "menu");
+    document.getElementById("tabBarista").classList.toggle("active", v === "barista");
+    renderOrders();
+  }
+  function toggleBarista() {
+    switchView(document.getElementById("viewMenu").style.display !== "none" ? "barista" : "menu");
+  }
+
+  function openAddForm(id = null) {
+    document.getElementById("editId").value = id || "";
+    const d = id ? drinks.find(x => x.id === id) : null;
+    document.getElementById("addModalTitle").textContent = d ? "Редактировать кофе" : "Добавить кофе";
+    document.getElementById("drinkName").value = d?.name || "";
+    document.getElementById("drinkPrice").value = d?.price || "";
+    document.getElementById("drinkCat").value = d?.cat || "Cold Brew";
+    document.getElementById("drinkSize").value = d?.size || "M";
+    document.getElementById("drinkMilk").value = d?.milk || "Без молока";
+    document.getElementById("drinkDesc").value = d?.desc || "";
+    openModal("addModal");
+  }
+
+  async function saveDrink(e) {
+    e.preventDefault();
+    const id = document.getElementById("editId").value || "d_" + Date.now();
+    const data = {
+      id,
+      name: document.getElementById("drinkName").value.trim(),
+      price: Number(document.getElementById("drinkPrice").value),
+      cat: document.getElementById("drinkCat").value.trim() || "Кофе",
+      size: document.getElementById("drinkSize").value,
+      milk: document.getElementById("drinkMilk").value,
+      desc: document.getElementById("drinkDesc").value.trim()
+    };
+    drinks = drinks.some(d => d.id === id) ? drinks.map(d => d.id === id ? data : d) : [data, ...drinks];
+    saveLocal(); renderMenu(); closeModal("addModal");
+    if (isCloudReady()) await sbReq("drinks", "POST", { id, data }).catch(() => {});
+    showToast("Меню обновлено");
+  }
+
+  async function deleteDrink(id) {
+    if (!confirm("Удалить напиток?")) return;
+    drinks = drinks.filter(d => d.id !== id);
+    saveLocal(); renderMenu();
+    if (isCloudReady()) await sbReq("drinks", "DELETE", null, `?id=eq.${encodeURIComponent(id)}`).catch(() => {});
+  }
+
+  function renderMenu() {
+    const list = document.getElementById("menuList");
+    document.getElementById("menuCount").textContent = drinks.length + " поз.";
+    if (!drinks.length) {
+      list.innerHTML = `<div class="empty">Меню пустое — нажмите «+ Добавить кофе».</div>`;
+      return;
+    }
+    list.innerHTML = drinks.map(d => `
+      <div class="item-card">
+        <div class="between">
+          <div><span class="pill">${d.cat}</span><div class="item-title" style="margin-top:6px;">${d.name}</div></div>
+          <div class="price">${d.price} ₽</div>
+        </div>
+        ${d.desc ? `<div class="muted" style="margin-top:6px;">${d.desc}</div>` : ""}
+        <div class="chips"><span class="chip selected">${d.size}</span><span class="chip">${d.milk}</span></div>
+        <div class="row">
+          <button class="btn-accent" style="flex:1;" onclick="oneClickOrder('${d.id}')">Заказать в 1 клик</button>
+          <button class="btn-primary" onclick="addToCart('${d.id}')">+ В корзину</button>
+          <button class="btn-ghost" onclick="openAddForm('${d.id}')">✎</button>
+          <button class="btn-danger" onclick="deleteDrink('${d.id}')">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addToCart(id) {
+    const d = drinks.find(x => x.id === id);
+    if (!d) return;
+    cart.push({ ...d });
+    updateCartBar(); showToast(`${d.name} в корзине`);
+  }
+
+  function updateCartBar() {
+    const sum = cart.reduce((s, i) => s + i.price, 0);
+    document.getElementById("cartCountBar").textContent = cart.length;
+    document.getElementById("cartTotalBar").textContent = sum + " ₽";
+    document.getElementById("cartSubBar").textContent = cart.length
+      ? (sum >= FREE_DELIVERY_FROM ? "Бесплатная доставка" : `До бесплатной: ${FREE_DELIVERY_FROM - sum} ₽`)
+      : "Корзина пуста";
+  }
+
+  function openCart() {
+    const box = document.getElementById("cartItems");
+    box.innerHTML = cart.length ? cart.map((i, idx) => `
+      <div class="between order-item">
+        <div><b>${i.name}</b><div class="muted">${i.size} · ${i.milk}</div></div>
+        <div class="row"><b>${i.price} ₽</b><button class="btn-danger" onclick="removeCartItem(${idx})">✕</button></div>
+      </div>
+    `).join("") : `<div class="empty">Корзина пуста</div>`;
+    const sum = cart.reduce((s, i) => s + i.price, 0);
+    const del = sum === 0 ? 0 : (sum >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE);
+    document.getElementById("sumItems").textContent = sum + " ₽";
+    document.getElementById("sumDelivery").textContent = del + " ₽";
+    document.getElementById("sumTotal").textContent = (sum + del) + " ₽";
+    document.getElementById("custName").value = localStorage.getItem("aliev_name") || "Мовсар";
+    document.getElementById("custAddress").value = localStorage.getItem("aliev_addr") || "";
+    openModal("cartModal");
+  }
+
+  function removeCartItem(idx) { cart.splice(idx, 1); updateCartBar(); openCart(); }
+
+  async function createOrder(items, customer, address, payment) {
+    const sum = items.reduce((s, i) => s + i.price, 0);
+    const del = sum >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+    const order = {
+      id: Math.floor(100000 + Math.random() * 900000),
+      customer: customer || "Клиент",
+      items: items.map(i => `${i.name} (${i.size}, ${i.milk})`),
+      total: sum + del,
+      address: address || "Самовывоз / не указан",
+      payment: payment || "СБП / Перевод",
+      status: 0,
+      time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+    };
+    orders = [order, ...orders];
+    lastOrderIds.add(order.id);
+    saveLocal(); renderTracker(); renderOrders();
+    if (isCloudReady()) await sbReq("orders", "POST", { id: order.id, data: order }).catch(() => {});
+    showToast(`Заказ #${order.id} отправлен!`);
+  }
+
+  function oneClickOrder(id) {
+    const d = drinks.find(x => x.id === id);
+    if (!d) return;
+    createOrder([d], localStorage.getItem("aliev_name") || "Мовсар", localStorage.getItem("aliev_addr") || "Указать при звонке", "СБП / Перевод");
+  }
+
+  async function submitCartOrder() {
+    if (!cart.length) return showToast("Добавьте кофе в корзину");
+    const name = document.getElementById("custName").value.trim();
+    const addr = document.getElementById("custAddress").value.trim();
+    const pay = document.getElementById("custPay").value;
+    if (name) localStorage.setItem("aliev_name", name);
+    if (addr) localStorage.setItem("aliev_addr", addr);
+    await createOrder(cart, name, addr, pay);
+    cart = []; updateCartBar(); closeModal("cartModal");
+  }
+
+  async function advanceOrder(id) {
+    const o = orders.find(x => x.id === id);
+    if (!o || o.status >= STATUSES.length - 1) return;
+    o.status++;
+    saveLocal(); renderTracker(); renderOrders();
+    if (isCloudReady()) await sbReq("orders", "POST", { id: o.id, data: o }).catch(() => {});
+  }
+
+  function renderTracker() {
+    const active = orders.find(o => o.status < STATUSES.length - 1) || orders[0];
+    const card = document.getElementById("trackerCard");
+    document.getElementById("baristaCount").textContent = orders.filter(o => o.status < STATUSES.length - 1).length;
+    if (!active) { card.style.display = "none"; return; }
+    card.style.display = "block";
+    card.innerHTML = `
+      <div class="between">
+        <div>
+          <div class="muted">${active.customer} · ${active.time}</div>
+          <div style="font-size:16px;font-weight:800;">Заказ #${active.id} — ${STATUSES[active.status]}</div>
+        </div>
+        <span class="price">${active.total} ₽</span>
+      </div>
+      <div class="status-bar">${STATUSES.map((_, i) => `<div class="status-step ${i <= active.status ? "active" : ""}"></div>`).join("")}</div>
+      <div class="muted" style="margin-top:8px;">${active.items.join(", ")}</div>
+    `;
+  }
+
+  function renderOrders() {
+    const box = document.getElementById("ordersList");
+    if (!orders.length) { box.innerHTML = `<div class="empty">Заказов пока нет</div>`; return; }
+    box.innerHTML = orders.map(o => `
+      <div class="order-item">
+        <div class="between"><b>#${o.id} · ${o.customer} · ${o.time}</b><span class="pill">${STATUSES[o.status]}</span></div>
+        <div class="muted" style="margin:6px 0;">${o.items.join(" • ")}</div>
+        <div class="muted">📍 ${o.address} · 💳 ${o.payment} · <b>${o.total} ₽</b></div>
+        ${o.status < STATUSES.length - 1
+          ? `<button class="btn-primary" style="margin-top:8px;width:100%;" onclick="advanceOrder(${o.id})">→ ${STATUSES[o.status + 1]}</button>`
+          : `<div class="muted" style="margin-top:8px;color:var(--success);">✓ Доставлен</div>`}
+      </div>
+    `).join("");
+  }
+
+  renderMenu(); renderTracker(); renderOrders(); updateCartBar();
+  if (isCloudReady()) { syncAll(); connectRealtime(); setInterval(syncAll, 8000); }
+</script>
+</body>
+</html>
