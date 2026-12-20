@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ALIEV Coffee</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f0e0d;
+      --card: #1a1816;
+      --border: #2c2723;
+      --accent: #d4a373;
+      --accent-dark: #b68657;
+      --text: #f5efe6;
+      --muted: #9e9589;
+      --ok: #34d399;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 220px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 14, 13, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #14110f;
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .status-line {
+      font-size: 13px;
+      color: var(--ok);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-line.offline {
+      color: var(--danger);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .drink-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drink-name {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .drink-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .drink-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #14110f;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .round-btn.secondary {
+      background: #2b2520;
+      color: var(--text);
+    }
+
+    .qty-num {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #12100e;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #14110f;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-dark);
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ready {
+      background: var(--ok);
+      color: #0b1b14;
+    }
+
+    .btn-danger {
+      background: #3a1f1f;
+      color: var(--danger);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 18px 0 10px;
+    }
+
+    .cart-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(20, 18, 16, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 20px;
+      backdrop-filter: blur(14px);
+    }
+
+    .cart-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cart-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cart-fields input {
+      margin-bottom: 0;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .cart-note {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .cart-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cart-summary {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .cart-total {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-new {
+      background: rgba(212, 163, 115, 0.2);
+      color: var(--accent);
+    }
+
+    .badge-done {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--ok);
+    }
+
+    .customer-box {
+      background: #12100e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .customer-phone {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .order-items {
+      font-size: 14px;
+      margin: 8px 0;
+      color: #e4ddd3;
+    }
+
+    .order-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: #23201d;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ALIEV Coffee</div>
+    <div class="tabs">
+      <button id="tabMenu" class="tab-btn active" onclick="switchTab('menu')">Меню</button>
+      <button id="tabBarista" class="tab-btn" onclick="switchTab('barista')">Бариста</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container">
+    <div id="statusLine" class="status-line">
+      <span class="dot"></span>
+      <span id="statusText">Подключение к базе...</span>
+    </div>
+
+    <!-- ВКЛАДКА МЕНЮ -->
+    <section id="viewMenu">
+      <div id="drinksList"></div>
+    </section>
+
+    <!-- ВКЛАДКА БАРИСТА -->
+    <section id="viewBarista" class="hidden">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Добавить напиток</div>
+        <input id="drinkName" type="text" placeholder="Название (например, Капучино)" />
+        <input id="drinkDesc" type="text" placeholder="Описание (например, 300 мл)" />
+        <input id="drinkPrice" type="number" inputmode="numeric" placeholder="Цена (₽)" />
+        <button class="btn-primary" onclick="addDrink()">Сохранить напиток</button>
+      </div>
+
+      <div class="section-title">Заказы (Realtime)</div>
+      <div id="ordersList"></div>
+
+      <div class="section-title">Текущее меню</div>
+      <div id="baristaDrinksList"></div>
+    </section>
+  </main>
+
+  <!-- КОРЗИНА ВНИЗУ -->
+  <div id="cartBar" class="cart-bar hidden">
+    <div class="cart-inner">
+      <div class="cart-fields">
+        <input id="customerName" type="text" placeholder="Ваше имя *" oninput="saveCustomer()" />
+        <input id="customerPhone" type="tel" placeholder="Телефон *" oninput="saveCustomer()" />
+      </div>
+      <input id="customerNote" class="cart-note" type="text" placeholder="Комментарий (без сахара, заберу через 15 мин)" />
+      <div class="cart-footer">
+        <div>
+          <div id="cartCount" class="cart-summary">0 поз.</div>
+          <div id="cartTotal" class="cart-total">0 ₽</div>
+        </div>
+        <button class="btn-primary" style="width:auto; padding:12px 22px;" onclick="submitOrder()">Оформить заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://edgvexfediuhcptksopt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_4wZ45WcZvr_caF1m2kF-LA_pbsxMu4d';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let drinks = [];
+    let orders = [];
+    let cart = {};
+    let currentTab = 'menu';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function setStatus(online, text) {
+      const line = document.getElementById('statusLine');
+      line.classList.toggle('offline', !online);
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function loadCustomer() {
+      const savedName = localStorage.getItem('aliev_customer_name') || '';
+      const savedPhone = localStorage.getItem('aliev_customer_phone') || '';
+      document.getElementById('customerName').value = savedName;
+      document.getElementById('customerPhone').value = savedPhone;
+    }
+
+    function saveCustomer() {
+      localStorage.setItem('aliev_customer_name', document.getElementById('customerName').value.trim());
+      localStorage.setItem('aliev_customer_phone', document.getElementById('customerPhone').value.trim());
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabMenu').classList.toggle('active', tab === 'menu');
+      document.getElementById('tabBarista').classList.toggle('active', tab === 'barista');
+      document.getElementById('viewMenu').classList.toggle('hidden', tab !== 'menu');
+      document.getElementById('viewBarista').classList.toggle('hidden', tab !== 'barista');
+      updateCartBar();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = next;
+      }
+      renderMenu();
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      const bar = document.getElementById('cartBar');
+      const ids = Object.keys(cart);
+      let count = 0;
+      let total = 0;
+
+      for (const id of ids) {
+        const d = drinks.find(x => String(x.id) === String(id));
+        if (!d) continue;
+        count += cart[id];
+        total += Number(d.price || 0) * cart[id];
+      }
+
+      if (currentTab === 'menu' && count > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('cartCount').textContent = `${count} поз.`;
+        document.getElementById('cartTotal').textContent = `${total} ₽`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function renderMenu() {
+      const list = document.getElementById('drinksList');
+      const bList = document.getElementById('baristaDrinksList');
+
+      if (!drinks.length) {
+        list.innerHTML = '<div class="card empty">Меню пока пустое. Добавь первый напиток во вкладке «Бариста».</div>';
+        bList.innerHTML = '<div class="card empty">Напитков пока нет.</div>';
+        return;
+      }
+
+      list.innerHTML = drinks.map(d => {
+        const qty = cart[d.id] || 0;
+        return `
+          <div class="card drink-row">
+            <div>
+              <div class="drink-name">${escapeHtml(d.name)}</div>
+              <div class="drink-desc">${escapeHtml(d.description || '')}</div>
+              <div class="drink-price">${Number(d.price || 0)} ₽</div>
+            </div>
+            <div class="qty-controls">
+              ${qty > 0 ? `<button class="round-btn secondary" onclick="changeQty('${escapeHtml(d.id)}', -1)">−</button><span class="qty-num">${qty}</span>` : ''}
+              <button class="round-btn" onclick="changeQty('${escapeHtml(d.id)}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bList.innerHTML = drinks.map(d => `
+        <div class="card drink-row">
+          <div>
+            <div class="drink-name">${escapeHtml(d.name)}</div>
+            <div class="drink-desc">${escapeHtml(d.description || '')} · ${Number(d.price || 0)} ₽</div>
+          </div>
+          <button class="btn-small btn-danger" onclick="deleteDrink('${escapeHtml(d.id)}')">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    function formatItems(items) {
+      if (!items) return '—';
+      if (typeof items === 'string') {
+        try { items = JSON.parse(items); } catch { return escapeHtml(items); }
+      }
+      if (Array.isArray(items)) {
+        return items.map(i => `${escapeHtml(i.name)} × ${i.qty} (${Number(i.price) * Number(i.qty)} ₽)`).join('<br>');
+      }
+      return escapeHtml(String(items));
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+      if (!orders.length) {
+        container.innerHTML = '<div class="card empty">Заказов пока нет.</div>';
+        return;
+      }
+
+      container.innerHTML = orders.map(o => {
+        const isDone = o.status === 'ready' || o.status === 'Готов';
+        const phoneClean = String(o.customer_phone || '').replace(/[^\d+]/g, '');
+        const timeStr = o.created_at
+          ? new Date(o.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+          : '';
+
+        return `
+          <div class="card">
+            <div class="order-head">
+              <strong>Заказ #${escapeHtml(o.id)} ${timeStr ? '· ' + timeStr : ''}</strong>
+              <span class="badge ${isDone ? 'badge-done' : 'badge-new'}">${isDone ? 'Готов' : 'Новый'}</span>
+            </div>
+
+            <div class="customer-box">
+              <div><strong>Клиент:</strong> ${escapeHtml(o.customer_name || 'Без имени')}</div>
+              ${o.customer_phone
+                ? `<div><strong>Телефон:</strong> <a class="customer-phone" href="tel:${escapeHtml(phoneClean)}">${escapeHtml(o.customer_phone)}</a></div>`
+                : ''}
+              ${o.customer_note
+                ? `<div><strong>Комментарий:</strong> ${escapeHtml(o.customer_note)}</div>`
+                : ''}
+            </div>
+
+            <div class="order-items">${formatItems(o.items)}</div>
+
+            <div class="order-actions">
+              <strong style="color:var(--accent); font-size:16px;">${Number(o.total || 0)} ₽</strong>
+              ${isDone
+                ? ''
+                : `<button class="btn-small btn-ready" onclick="markOrderReady(${o.id})">Отметить готовым</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchDrinks() {
+      const { data, error } = await db.from('drinks').select('*').order('name');
+      if (error) {
+        setStatus(false, 'Ошибка загрузки меню: ' + error.message);
+        return;
+      }
+      drinks = data || [];
+      renderMenu();
+      updateCartBar();
+    }
+
+    async function fetchOrders() {
+      const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
+      if (error) {
+        showToast('Ошибка загрузки заказов: ' + error.message);
+        return;
+      }
+      orders = data || [];
+      renderOrders();
+    }
+
+    async function addDrink() {
+      const name = document.getElementById('drinkName').value.trim();
+      const description = document.getElementById('drinkDesc').value.trim();
+      const price = Number(document.getElementById('drinkPrice').value);
+
+      if (!name || !price) {
+        showToast('Укажи название и цену напитка');
+        return;
+      }
+
+      const { error } = await db.from('drinks').insert([{ name, description, price }]);
+      if (error) {
+        showToast('Ошибка: ' + error.message);
+        return;
+      }
+
+      document.getElementById('drinkName').value = '';
+      document.getElementById('drinkDesc').value = '';
+      document.getElementById('drinkPrice').value = '';
+      showToast('Напиток добавлен!');
+      await fetchDrinks();
+    }
+
+    async function deleteDrink(id) {
+      const { error } = await db.from('drinks').delete().eq('id', id);
+      if (error) {
+        showToast('Ошибка удаления: ' + error.message);
+        return;
+      }
+      delete cart[id];
+      showToast('Напиток удалён');
+      await fetchDrinks();
+    }
+
+    async function submitOrder() {
+      const customer_name = document.getElementById('customerName').value.trim();
+      const customer_phone = document.getElementById('customerPhone').value.trim();
+      const customer_note = document.getElementById('customerNote').value.trim();
+
+      if (!customer_name) {
+        showToast('Пожалуйста, укажите ваше имя');
+        document.getElementById('customerName').focus();
+        return;
+      }
+
+      if (!customer_phone) {
+        showToast('Пожалуйста, укажите номер телефона');
+        document.getElementById('customerPhone').focus();
+        return;
+      }
+
+      saveCustomer();
+
+      const items = [];
+      let total = 0;
+      for (const id of Object.keys(cart)) {
+        const d = drinks.find(x => String(x.id) === String(id));
+        if (!d) continue;
+        const qty = cart[id];
+        items.push({ id: d.id, name: d.name, price: Number(d.price), qty });
+        total += Number(d.price) * qty;
+      }
+
+      if (!items.length) return;
+
+      const { error } = await db.from('orders').insert([{
+        items,
+        total,
+        status: 'new',
+        customer_name,
+        customer_phone,
+        customer_note
+      }]);
+
+      if (error) {
+        showToast('Ошибка заказа: ' + error.message);
+        return;
+      }
+
+      cart = {};
+      document.getElementById('customerNote').value = '';
+      renderMenu();
+      updateCartBar();
+      showToast('Заказ принят! Скоро будет готов.');
+      await fetchOrders();
+    }
+
+    async function markOrderReady(id) {
+      const { error } = await db.from('orders').update({ status: 'ready' }).eq('id', id);
+      if (error) {
+        showToast('Ошибка обновления: ' + error.message);
+        return;
+      }
+      await fetchOrders();
+    }
+
+    function initRealtime() {
+      db.channel('aliev-coffee-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'drinks' }, fetchDrinks)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, fetchOrders)
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            setStatus(true, 'Онлайн (Realtime активен)');
+          }
+        });
+    }
+
+    loadCustomer();
+    fetchDrinks();
+    fetchOrders();
+    initRealtime();
+  </script>
+</body>
+</html>
